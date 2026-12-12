@@ -1,4 +1,4 @@
-import {
+// import {
   Body,
   Controller,
   HttpCode,
@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Throttle } from '@nestjs/throttler';
-import type { Response } from 'express';
+import type { CookieOptions, Response } from 'express';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { Public } from '../common/decorators/public.decorator.js';
 import type { AuthenticatedUser } from '../common/interfaces/authenticated-user.interface.js';
@@ -72,7 +72,7 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<ControllerResponse<null>> {
     await this.authService.logout(userId);
-    res.clearCookie(ACCESS_TOKEN_COOKIE);
+    res.clearCookie(ACCESS_TOKEN_COOKIE, this.getCookieOptions());
 
     return {
       message: 'Logged out successfully',
@@ -92,12 +92,23 @@ export class AuthController {
     };
   }
 
+  private getCookieOptions(): CookieOptions {
+    const isProduction =
+      this.configService.get<string>('config.nodeEnv') === 'production' ||
+      Boolean(process.env.VERCEL);
+
+    return {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: isProduction ? 'none' : 'lax',
+      path: '/',
+    };
+  }
+
   private setAuthCookie(res: Response, result: AuthResult): void {
     const jwtExpiresIn = this.configService.getOrThrow<string>('config.jwtExpiresIn');
     res.cookie(ACCESS_TOKEN_COOKIE, result.accessToken, {
-      httpOnly: true,
-      secure: this.configService.get<string>('config.nodeEnv') === 'production',
-      sameSite: 'lax',
+      ...this.getCookieOptions(),
       maxAge: parseDurationToMs(jwtExpiresIn),
     });
   }
