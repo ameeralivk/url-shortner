@@ -1,3 +1,3 @@
-import server from '../dist/main.mjs';
+import server from '../dist/index.mjs';
 
 export default server;
