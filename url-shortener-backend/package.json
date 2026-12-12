@@ -9,7 +9,7 @@
   "scripts": {
     "build": "nest build",
     "deploy": "nest deploy",
-    "vercel-build": "esbuild src/main.ts --bundle --platform=node --format=esm --outfile=dist/index.mjs --external:bcrypt --external:@nestjs/microservices --external:@nestjs/websockets --external:class-transformer/storage",
+    "vercel-build": "nest build && esbuild dist/main.js --bundle --platform=node --format=esm --outfile=dist/index.mjs --banner:js=\"import { createRequire as __createRequire } from 'module'; const require = __createRequire(import.meta.url);\" --external:mongoose --external:bcrypt --external:@nestjs/microservices --external:@nestjs/websockets --external:class-transformer/storage",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
     "start:dev": "nest start --watch",
