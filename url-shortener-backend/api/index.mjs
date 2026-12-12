@@ -1,3 +1,3 @@
-import server from '../dist/src/main.js';
+import server from '../dist/main.js';
 
 export default server;
